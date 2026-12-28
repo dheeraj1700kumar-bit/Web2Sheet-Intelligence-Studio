@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+<title>Web2Sheet Intelligence Studio</title>
+<g transform="translate(32 32) rotate(-7)">
+  <rect x="-26" y="-26" width="52" height="52" rx="15" fill="#ec5a2a"/>
+  <g transform="skewX(-15)" fill="#241b15">
+    <rect x="-15" y="-9" width="6.5" height="18" rx="3.25"/>
+    <rect x="-4.5" y="-16" width="6.5" height="32" rx="3.25"/>
+    <rect x="6" y="-21" width="6.5" height="42" rx="3.25"/>
+  </g>
+</g>
+</svg>

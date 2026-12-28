@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web2Sheet — Intelligence Studio</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/branding/web2sheet-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/branding/web2sheet-icon-512.png"><link rel="stylesheet" href="/console.css"><script src="/console.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <a class="wordmark" href="#workspaces" data-view="workspaces"><img class="brand-lockup" src="/branding/web2sheet-logo.svg" alt="Web2Sheet Intelligence Studio"></a>
+  <button class="nav-new" data-action="new"><span>＋</span> New research <span class="nav-arrow">↗</span></button>
+  <nav aria-label="Workspace navigation">
+  <div class="nav-title">Workspace</div>
+  <button data-view="workspaces" class="nav-link active"><span class="nav-icon">▦</span> Product workspaces <span id="workspace-count" class="nav-count">—</span></button>
+  <button data-view="decisions" class="nav-link"><span class="nav-icon">✦</span> Decision studio</button>
+  <button data-view="product" class="nav-link"><span class="nav-icon">◎</span> Product brief</button>
+  <button data-view="ads" class="nav-link"><span class="nav-icon">▤</span> Ad library <span id="ad-count" class="nav-count">—</span></button>
+  <button data-view="media" class="nav-link"><span class="nav-icon">▷</span> Creative library</button>
+  <button data-view="market" class="nav-link"><span class="nav-icon">⌁</span> Market research</button>
+  <div class="nav-title second">Manage</div>
+  <button data-view="history" class="nav-link"><span class="nav-icon">◷</span> Research history</button>
+  <button data-view="sources" class="nav-link"><span class="nav-icon">⊕</span> Sources &amp; settings</button>
+  </nav>
+  <div class="side-footer">
+    <span class="side-status"><i id="side-dot" class="dot"></i><span id="side-status">Connecting locally</span></span>
+    <button class="side-connect" data-action="connect">Connection settings <span>↗</span></button>
+    <p>Local Studio · Desktop</p>
+  </div>
+</aside>
+<div class="main-shell">
+<header class="topbar">
+  <div class="top-left"><button class="mobile-nav icon-button" aria-label="Toggle navigation" data-action="toggle-nav">☰</button><span class="breadcrumbs">Intelligence / <strong id="breadcrumb">Overview</strong></span><span id="current-scope" class="current-scope"></span></div>
+  <div class="top-actions"><div class="connection-chip" id="connection-chip"><i class="dot"></i><span>Checking backend</span></div><button class="button small outline" data-action="connect" id="connect-btn">Connect</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <div id="notice" class="notice" hidden role="status"></div>
+  <div id="progress" hidden></div>
+  <div id="section-nav"></div>
+  <div id="content" aria-live="polite"></div>
+</main>
+<footer class="footer"><span>Web2Sheet Intelligence Studio</span><span>Evidence, not estimates. · Local data</span></footer>
+</div>
+</div>
+<dialog id="connect-dialog" class="dialog">
+ <form id="connect-form"><div class="dialog-top"><h2>Connect your workspace</h2><button type="button" class="close" data-close="connect-dialog" aria-label="Close">×</button></div>
+ <p class="muted">Use the Backend API key shown in your running backend command prompt. The key stays in this browser session.</p>
+ <label for="key">Backend API key</label><input id="key" type="password" autocomplete="off" required placeholder="Paste your local key">
+ <p id="connect-health" class="muted"></p><p class="field-error" id="connect-error" role="alert"></p>
+ <div class="dialog-actions"><button type="button" data-close="connect-dialog" class="button outline">Cancel</button><button type="submit" class="button primary" id="connect-submit">Connect workspace <span>↗</span></button></div>
+ </form>
+</dialog>
+<dialog id="research-dialog" class="dialog wide">
+ <form id="research-form"><div class="dialog-top"><h2 id="research-title">New research</h2><button type="button" class="close" data-close="research-dialog" aria-label="Close">×</button></div><p class="muted" id="research-intro">Enter the exact product search and country used in your Web2Sheet captures.</p><div id="research-guide" class="note" hidden></div>
+ <div class="form-row"><div class="grow"><label for="query">Product name</label><input id="query" maxlength="200" required placeholder="e.g. pet hair remover"></div><div class="country-field"><label for="country">Country code</label><input id="country" required pattern="[A-Za-z]{2}" maxlength="2" value="IN"></div></div>
+ <input type="checkbox" id="ai" hidden>
+ <label class="toggle-row"><input type="checkbox" id="agent"><span><strong>Run AI research agent</strong><small>Optional in-depth experimental concepts, verification and local feedback. Your decision dashboard works without it.</small></span></label>
+ <label class="toggle-row" id="cloud-text-row" hidden><input type="checkbox" id="cloud-text-ok"><span>Allow free cloud text AI for this run. I confirm the product scope and any submitted evidence are public, non-personal, non-confidential and authorized. The agent sends coded ad signals, aggregate counts and feedback categories only. Without permission the agent works locally.</span></label>
+ <details id="evidence-options" class="form-details"><summary>Product details & evidence imports</summary>
+  <label for="synonyms">Relevance synonyms</label><input id="synonyms" maxlength="1000" placeholder="Comma separated">
+  <label for="brand">Brand name</label><input id="brand" maxlength="70" placeholder="Optional">
+  <div class="form-row"><div class="grow"><label for="feature">Confirmed feature</label><input id="feature" maxlength="180"></div><div class="grow"><label for="offer">Confirmed offer</label><input id="offer" maxlength="120"></div></div>
+  <label class="toggle-row"><input type="checkbox" id="verified"><span>I confirm these product facts and offer terms.</span></label>
+  <div class="upload-grid">
+   <div><label for="ads-file">Ad export JSON</label><input id="ads-file" type="file" accept=".json"></div>
+   <div><label for="market-file">Competitor / customer JSON</label><input id="market-file" type="file" accept=".json"></div>
+   <div id="trends-input-block"><label for="trends-file">Google Trends CSV</label><input id="trends-file" type="file" accept=".csv"></div>
+   <div><label for="period">Trend export period</label><input id="period" placeholder="Past 12 months" maxlength="120"></div>
+   <div id="visual-input-block"><label for="media-file">Authorized image / video</label><input id="media-file" type="file" accept=".png,.jpeg,.jpg,.webp,.mp4,.mov,.mkv,.webm,.avi"></div>
+   <div><label for="media-id">Saved ad ID</label><input id="media-id" placeholder="Required for media"></div>
+  </div>
+  <label for="seconds">Video frame time (seconds)</label><input id="seconds" type="number" min="0" max="86400" step="0.1" value="0">
+  <label class="toggle-row"><input type="checkbox" id="permission"><span>I have permission to analyze this exact ad media.</span></label>
+  <label class="toggle-row" id="cloud-media-row" hidden><input type="checkbox" id="cloud-media-ok"><span>Send this selected image/frame to Google Free Tier. I confirm it contains no faces, voices, other personal or sensitive information, confidential material, or content I cannot authorize for cloud transmission.</span></label>
+  <label class="toggle-row" id="live-row" hidden><input type="checkbox" id="live"><span><strong>Run approved live adapters</strong><small>Only configured and authorized sources; does not automatically scan Meta.</small></span></label>
+ </details>
+ <p id="research-error" class="field-error" role="alert"></p>
+ <div class="dialog-actions"><button type="button" class="button outline" data-close="research-dialog">Cancel</button><button type="submit" id="run-submit" class="button primary">Start research <span>↗</span></button></div>
+ </form>
+</dialog>
+<dialog id="detail-dialog" class="dialog wide"><div class="dialog-top"><h2 id="detail-title">Ad details</h2><button class="close" data-close="detail-dialog" aria-label="Close">×</button></div><div id="detail-body"></div></dialog>
+
+<dialog id="brief-dialog" class="dialog wide">
+ <form id="brief-form">
+  <div class="dialog-top"><h2>Product &amp; audience brief</h2><button type="button" data-close="brief-dialog" class="close" aria-label="Close">×</button></div>
+  <p id="brief-scope" class="muted"></p>
+  <p class="note">Optional inputs are saved for this exact product and country in this browser, not your backend. Add only product-level information and aggregate data from authorized sources. Never paste individual customer details.</p>
+  <label for="brief-feature">Confirmed product feature / differentiator</label><input id="brief-feature" maxlength="300" placeholder="A factual, demonstrable advantage">
+  <label for="brief-offer">Confirmed offer</label><input id="brief-offer" maxlength="200" placeholder="Only actual price or promotion terms">
+  <label class="toggle-row"><input id="brief-confirm" type="checkbox"><span>I confirm any feature and offer entered here are accurate and can be substantiated.</span></label>
+  <details class="form-details" open><summary>My original ad draft</summary>
+   <label for="brief-hook">Hook</label><input id="brief-hook" maxlength="300">
+   <label for="brief-copy">Primary text</label><textarea id="brief-copy" maxlength="3000" rows="4" placeholder="Paste your own draft copy"></textarea>
+   <label for="brief-cta">Call to action</label><input id="brief-cta" maxlength="120">
+  </details>
+  <details class="form-details"><summary>Aggregate age evidence (optional)</summary>
+   <p class="muted">Leave blank unless you have actual aggregated audience data. Counts can describe visits, orders, impressions, unique buyers or survey responses as applicable; they do not prove all product users' ages.</p>
+   <label for="brief-ageMetric">What was measured?</label><select id="brief-ageMetric"><option value="">Select measure</option><option value="buyers">Unique purchasing customers</option><option value="orders">Orders (not unique buyers)</option><option value="visitors">Website visitors</option><option value="impressions">Ad impressions</option><option value="survey">Survey responses</option></select>
+   <div class="form-row"><div class="grow"><label for="brief-ageSource">Source / account report</label><input id="brief-ageSource" maxlength="180" placeholder="e.g. owned account aggregate report"></div><div class="grow"><label for="brief-agePeriod">Reporting period</label><input id="brief-agePeriod" maxlength="120" placeholder="Dates shown in report"></div></div>
+   <div class="upload-grid">
+<div><label for="brief-age0">18–24</label><input id="brief-age0" type="number" min="0" step="1" placeholder="Not supplied"></div>
+<div><label for="brief-age1">25–34</label><input id="brief-age1" type="number" min="0" step="1" placeholder="Not supplied"></div>
+<div><label for="brief-age2">35–44</label><input id="brief-age2" type="number" min="0" step="1" placeholder="Not supplied"></div>
+<div><label for="brief-age3">45–54</label><input id="brief-age3" type="number" min="0" step="1" placeholder="Not supplied"></div>
+<div><label for="brief-age4">55–64</label><input id="brief-age4" type="number" min="0" step="1" placeholder="Not supplied"></div>
+<div><label for="brief-age5">65+</label><input id="brief-age5" type="number" min="0" step="1" placeholder="Not supplied"></div>
+<div><label for="brief-age6">Unknown</label><input id="brief-age6" type="number" min="0" step="1" placeholder="Not supplied"></div>
+
+   </div><p class="muted">Omit missing bands. Enter 0 only if your data reports zero.</p>
+  </details>
+  <details class="form-details"><summary>Product economics and actual campaign results (optional)</summary>
+   <div class="upload-grid">
+   <div><label for="brief-currency">Currency</label><input id="brief-currency" maxlength="3" value="INR"></div>
+   <div><label for="brief-price">Net sale price per order</label><input id="brief-price" type="number" min="0" step="0.01"></div>
+   <div><label for="brief-variableCost">Variable non-ad cost per order</label><input id="brief-variableCost" type="number" min="0" step="0.01"></div>
+   <div><label for="brief-spend">Actual ad spend</label><input id="brief-spend" type="number" min="0" step="0.01"></div>
+   <div><label for="brief-orders">Actual attributed orders</label><input id="brief-orders" type="number" min="0" step="1"></div>
+   <div><label for="brief-revenue">Actual attributed net revenue</label><input id="brief-revenue" type="number" min="0" step="0.01"></div>
+   <div><label for="brief-impressions">Actual impressions</label><input id="brief-impressions" type="number" min="0" step="1"></div>
+   <div><label for="brief-clicks">Actual clicks</label><input id="brief-clicks" type="number" min="0" step="1"></div>
+   <div><label for="brief-performanceSource">Campaign data source</label><input id="brief-performanceSource" maxlength="180"></div>
+   <div><label for="brief-performancePeriod">Campaign reporting period</label><input id="brief-performancePeriod" maxlength="120"></div>
+   </div>
+  </details>
+  <p class="field-error" id="brief-error" role="alert"></p>
+  <div class="dialog-actions"><button type="button" data-close="brief-dialog" class="button outline">Cancel</button><button type="submit" class="button primary">Save &amp; analyse</button></div>
+ </form>
+</dialog>
+
+<dialog id="desktop-dialog" class="dialog wide">
+ <div class="dialog-top"><h2>Extension connection</h2><button type="button" class="close" data-close="desktop-dialog" aria-label="Close">×</button></div>
+ <div id="desktop-info"></div>
+ <p>New installation? Open <strong>Install Web2Sheet Extractor</strong> from the Windows Start menu and follow its three steps. Chrome requires you to enable Developer mode and load the included extension yourself.</p>
+ <p class="note">If you previously paired Web2Sheet with this database, keep the existing code. Open the extension and click Retry sync if it shows pending captures.</p>
+ <p class="muted">For a new pairing only, reveal the local code and paste it in Web2Sheet → Local database → Connect SQLite. Do not share the code.</p>
+ <div class="hero-buttons"><button class="button outline" data-action="show-pairing">Reveal pairing code</button><button id="copy-pairing" class="button primary" data-action="copy-pairing" hidden>Copy code</button></div>
+ <pre id="pairing-value" class="pairing-secret" hidden></pre>
+</dialog>
+<dialog id="assignment-dialog" class="dialog wide">
+ <form id="assignment-form"><div class="dialog-top"><h2>Assign saved captures</h2><button type="button" class="close" data-close="assignment-dialog" aria-label="Close">×</button></div>
+ <p id="assignment-count" class="muted"></p>
+ <div class="form-row"><div class="grow"><label for="assignment-query">Product name</label><input id="assignment-query" required maxlength="200"></div><div class="country-field"><label for="assignment-country">Country</label><input id="assignment-country" required pattern="[A-Za-z]{2}" maxlength="2" value="IN"></div></div>
+ <div id="assignment-rows" class="assignment-list"></div>
+ <p class="note">The original captured evidence is preserved. This adds your explicitly selected research scope, not a verified platform targeting field.</p>
+ <p id="assignment-error" class="field-error" role="alert"></p>
+ <div class="dialog-actions"><button type="button" data-close="assignment-dialog" class="button outline">Cancel</button><button type="submit" id="assignment-submit" class="button primary">Assign to product ↗</button></div>
+ </form>
+</dialog>
+
+<dialog id="media-settings-dialog" class="dialog wide">
+<form id="media-settings-form">
+  <div class="dialog-top"><h2>Creative collection settings</h2><button type="button" class="close" data-close="media-settings-dialog" aria-label="Close">×</button></div>
+  <p id="media-storage" class="muted"></p>
+  <label class="toggle-row"><input id="auto-images" type="checkbox"><span><strong>Automatically collect permitted images &amp; posters</strong><small>Use only directly observed public CDN references. No login cookies, hidden APIs, redirects or access bypass. Downloads may fail when links expire.</small></span></label>
+  <label class="toggle-row"><input id="auto-visual" type="checkbox"><span><strong>Automatically analyse up to three distinct ads per UTC day</strong><small>Local-only Gemma vision queue; cloud media is always selected and approved separately. Additional reviews are available on demand. Ollama must be running; each task may take several minutes.</small></span></label>
+  <p class="note">Video downloading is never automatic. Save individual videos only with confirmed permission and no protected music, or upload authorized local files. Studio prepares silent previews and analyses sampled frames; it does not inspect audio or claim sales.</p>
+  <label class="toggle-row"><input id="media-authorized" type="checkbox"><span>I have permission to collect the applicable creatives for local research and process them using my local model. Do not enable auto collection if this cannot be confirmed.</span></label>
+  <p id="media-settings-error" class="field-error"></p><div class="dialog-actions"><button type="button" data-close="media-settings-dialog" class="button outline">Cancel</button><button type="submit" id="media-settings-submit" class="button primary">Save settings</button></div>
+</form></dialog>
+<dialog id="media-player-dialog" class="dialog wide">
+<div class="dialog-top"><h2 id="media-player-title">Creative preview</h2><button type="button" data-close="media-player-dialog" class="close" aria-label="Close">×</button></div>
+<p id="media-player-note" class="muted"></p><div id="media-player" class="media-player"></div>
+</dialog>
+<dialog id="media-review-dialog" class="dialog wide">
+<div class="dialog-top"><h2 id="media-review-title">Visual review</h2><button type="button" data-close="media-review-dialog" class="close" aria-label="Close">×</button></div><div id="media-review-body"></div>
+</dialog>
+<dialog id="media-upload-dialog" class="dialog">
+<form id="media-upload-form"><div class="dialog-top"><h2>Attach creative</h2><button type="button" data-close="media-upload-dialog" class="close" aria-label="Close">×</button></div>
+<p id="media-upload-target" class="muted"></p><label for="media-upload-file">Image or video</label><input type="file" required id="media-upload-file" accept=".png,.jpg,.jpeg,.webp,.mp4,.mov,.mkv,.webm,.avi">
+<p class="muted">Images up to 12 MB; videos up to 64 MB. Local video previews are silent and capped at 180 seconds. Your source file is not modified.</p>
+<label class="toggle-row"><input type="checkbox" id="media-upload-permission" required><span>I have permission to use this exact media for research.</span></label>
+<p id="media-upload-error" class="field-error"></p><div class="dialog-actions"><button type="button" data-close="media-upload-dialog" class="button outline">Cancel</button><button type="submit" id="media-upload-submit" class="button primary">Attach and process</button></div>
+</form></dialog>
+<dialog id="media-video-dialog" class="dialog wide"><form id="media-video-form"><div class="dialog-top"><h2>Queue permitted direct videos</h2><button type="button" class="close" data-close="media-video-dialog" aria-label="Close">×</button></div><p class="muted">Review each source before choosing. Only select videos you may download and that contain no protected music. Up to 30 references at a time; unavailable or restricted files remain source links.</p><div id="media-video-selection" class="assignment-list"></div><label class="toggle-row"><input type="checkbox" id="media-video-permission" required><span>I confirm every selected video may be downloaded and contains no protected music. Studio creates silent previews for research.</span></label><p id="media-video-error" class="field-error"></p><div class="dialog-actions"><button type="button" class="button outline" data-close="media-video-dialog">Cancel</button><button id="media-video-submit" type="submit" class="button primary">Queue selected videos</button></div></form></dialog></body></html>

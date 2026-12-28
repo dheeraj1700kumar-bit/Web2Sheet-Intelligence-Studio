@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Web2Sheet</title>
+
+    <link
+        rel="stylesheet"
+        href="popup.css"
+    >
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="brand">
+            <div class="brand-icon"><img src="icons/icon48.png" alt="Web2Sheet" width="38" height="38"></div>
+
+            <div>
+                <div class="brand-name">
+                    Web2Sheet
+                </div>
+
+                <div class="brand-subtitle">
+                    Intelligence Studio · Extractor
+                </div>
+            </div>
+        </div>
+
+        <div class="plan-badge" id="planBadge">
+            FREE
+        </div>
+
+    </header>
+
+
+    <!-- STATUS -->
+
+    <div
+        id="statusMessage"
+        class="status-message"
+    ></div>
+
+
+    <!-- SOURCE -->
+
+    <section class="source-card">
+
+        <div class="section-label">
+            CURRENT SOURCE
+        </div>
+
+        <div
+            id="sourceTitle"
+            class="source-title"
+        >
+            No source
+        </div>
+
+        <div
+            id="sourceUrl"
+            class="source-url"
+        >
+            Open a webpage to begin
+        </div>
+
+    </section>
+
+
+    <!-- AD RESEARCH -->
+    <section class="card ads-card" id="adsPanel">
+        <div class="section-title-row"><div class="section-title">Ad research</div><span class="ads-count" id="adsCount">0 saved ads</span></div>
+        <div class="ads-providers" role="group" aria-label="Ad source">
+            <button class="ads-provider active" id="adsMeta" type="button" aria-pressed="true">
+                <span class="ads-provider-icon meta-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 32" width="34" height="27" fill="none"><path d="M20 15.7C15.9 8.5 12.6 4 8.6 4 3.9 4 1.8 10.7 1.8 17.7c0 6.1 2.2 10.3 6.8 10.3 5 0 8.2-7 11.4-12.3C24.3 8.5 27.4 4 31.5 4c4.6 0 6.7 6.7 6.7 13.7 0 6.1-2.2 10.3-6.8 10.3-5 0-8.2-7-11.4-12.3Z" stroke="#0866FF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span><strong>Meta</strong><small>Ad Library</small></span>
+            </button>
+            <button class="ads-provider" id="adsGoogle" type="button" aria-pressed="false">
+                <span class="ads-provider-icon google-mark" aria-hidden="true">
+                    <svg viewBox="0 0 51 51" width="30" height="30"><path d="M29 13 13 39" stroke="#FBBC04" stroke-width="13.2" stroke-linecap="round"/><path d="m29 13 14 26" stroke="#4285F4" stroke-width="13.2" stroke-linecap="round"/><circle cx="13" cy="39" r="6.6" fill="#34A853"/></svg>
+                </span>
+                <span><strong>Google Ads</strong><small>Transparency Center</small></span>
+            </button>
+        </div>
+        <p class="ads-help" id="adsHelp">Search by product or advertiser. Copy one visible ad card and its Library ID.</p>
+        <button id="adsOpen" class="secondary-button ads-open" type="button">Open Meta Ad Library ↗</button>
+        <label class="ads-field">Ad source URL <input id="adsUrl" type="url" placeholder="Meta Ad Library URL"></label>
+        <label class="ads-field">Ad details <textarea id="adsText" rows="4" placeholder="Paste one visible ad card, including its Library ID"></textarea></label>
+        <details class="ads-optional">
+            <summary>Additional details (optional)</summary>
+            <label class="ads-field">Advertiser <input id="adsAdvertiser" placeholder="Advertiser name"></label>
+            <label class="ads-field">Ad text <textarea id="adsCopy" rows="2" placeholder="Visible primary ad text"></textarea></label>
+            <label class="ads-field">Headline <input id="adsHeadline" placeholder="Visible headline"></label>
+            <label class="ads-field">Description <textarea id="adsDescription" rows="2" placeholder="Visible link description"></textarea></label>
+            <label class="ads-field">Image URL <input id="adsImage" type="url" placeholder="Visible image link"></label>
+            <label class="ads-field">Video URL <input id="adsVideo" type="url" placeholder="Visible video link"></label>
+            <label class="ads-field">Other creative URL <input id="adsCreative" type="url" placeholder="Other visible creative link"></label>
+            <label class="ads-field">Landing URL <input id="adsLanding" type="url" placeholder="Destination, if visible"></label>
+        </details>
+        <button class="primary-button full-width" id="adsAdd" type="button">Add ad to dataset</button>
+        <details class="ads-authorized">
+            <summary>Authorized ad collection</summary>
+            <label class="ads-consent"><input type="checkbox" id="adsAllowed"> I have permission from this platform for automated collection. Meta Scan Page captures loaded ads and scrolls to load more.</label>
+            <button class="secondary-button full-width" id="adsSelect" disabled type="button">Select a visible ad</button>
+        </details>
+        <div class="ads-footer"><button class="secondary-button full-width" type="button" id="adsExport" disabled>Export ads JSON</button><p class="ads-status" id="adsStatus" role="status" aria-live="polite"></p></div>
+    </section>
+
+    <section class="card" id="localDbPanel">
+      <div class="section-title">Local database</div>
+      <p class="ads-help">Start the local database, then pair once to send new ad captures automatically to SQLite on this computer.</p>
+      <label class="ads-field">Pairing code <input id="localDbToken" type="password" autocomplete="off" placeholder="Code shown in the database window"></label>
+      <button id="localDbPair" class="primary-button full-width" type="button">Connect SQLite</button>
+      <div class="button-grid">
+        <button id="localDbRetry" class="secondary-button" type="button">Retry sync</button>
+        <button id="localDbSaved" class="secondary-button" type="button">Sync saved ads</button>
+        <button id="localDbDisconnect" class="secondary-button" type="button">Disconnect</button>
+      </div>
+      <p class="ads-status" id="localDbStatus" role="status" aria-live="polite">Checking connection…</p>
+    </section>
+    <!-- SCANNING -->
+
+    <section class="card">
+
+        <div class="section-title">
+            Extract
+        </div>
+
+        <div class="button-grid">
+
+            <button
+                id="scanBtn"
+                class="primary-button"
+            >
+                Scan Page
+            </button>
+
+            <button
+                id="selectionBtn"
+                class="secondary-button"
+            >
+                Select Data
+            </button>
+
+            <button
+                id="multiPageBtn"
+                class="secondary-button"
+            >
+                Multi-Page
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- TEMPLATES -->
+
+    <section class="card">
+
+        <div class="section-title-row">
+
+            <div class="section-title">
+                Extraction Template
+            </div>
+
+            <span class="small-label">
+                Optional
+            </span>
+
+        </div>
+
+        <select
+            id="templateSelect"
+            class="select-input"
+        >
+            <option value="general">
+                General
+            </option>
+
+            <option value="product">
+                Product
+            </option>
+
+            <option value="job">
+                Job Listing
+            </option>
+
+            <option value="realestate">
+                Real Estate
+            </option>
+
+            <option value="directory">
+                Directory / Company
+            </option>
+
+            <option value="article">
+                Article / Content
+            </option>
+        </select>
+
+    </section>
+
+
+    <!-- DATASET SUMMARY -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div
+                id="rowCount"
+                class="stat-number"
+            >
+                0
+            </div>
+
+            <div class="stat-label">
+                Rows
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div
+                id="columnCount"
+                class="stat-number"
+            >
+                0
+            </div>
+
+            <div class="stat-label">
+                Columns
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div
+                id="pageCount"
+                class="stat-number"
+            >
+                0
+            </div>
+
+            <div class="stat-label">
+                Pages
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- SEARCH -->
+
+    <section class="card">
+
+        <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search dataset..."
+        >
+
+    </section>
+
+
+    <!-- FIELD CONTROLS -->
+
+    <section class="card">
+
+        <div class="section-title-row">
+
+            <div class="section-title">
+                Fields
+            </div>
+
+            <button
+                id="applyFieldsBtn"
+                class="mini-button"
+            >
+                Apply
+            </button>
+
+        </div>
+
+        <div
+            id="fieldsContainer"
+            class="fields-container"
+        >
+            <div class="empty-fields">
+                No fields detected yet.
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- DATASET -->
+
+    <section class="card dataset-card">
+
+        <div class="section-title-row">
+
+            <div class="section-title">
+                Dataset
+            </div>
+
+            <button
+                id="deleteSelectedBtn"
+                class="danger-mini-button"
+            >
+                Delete Selected
+            </button>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table id="dataTable">
+                <tbody>
+                    <tr>
+                        <td class="empty-table">
+                            No data extracted yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- EXPORT -->
+
+    <section class="card">
+
+        <div class="section-title">
+            Export
+        </div>
+
+        <div class="button-grid">
+
+            <button
+                id="csvBtn"
+                class="secondary-button"
+            >
+                CSV
+            </button>
+
+            <button
+                id="jsonBtn"
+                class="secondary-button"
+            >
+                JSON
+            </button>
+
+            <button
+                id="sheetBtn"
+                class="secondary-button"
+            >
+                Copy for Sheets
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTORY -->
+
+    <section class="card">
+
+        <div class="section-title-row">
+
+            <div class="section-title">
+                History
+            </div>
+
+            <button
+                id="clearHistoryBtn"
+                class="mini-button"
+            >
+                Clear
+            </button>
+
+        </div>
+
+        <div
+            id="historyList"
+            class="history-list"
+        >
+            <div class="empty-history">
+                No history yet.
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- SETTINGS -->
+
+    <section class="card">
+
+        <div class="button-grid">
+
+            <button
+                id="settingsBtn"
+                class="secondary-button"
+            >
+                Settings
+            </button>
+
+            <button
+                id="clearBtn"
+                class="danger-button"
+            >
+                Clear Dataset
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRO -->
+
+    <section class="pro-card">
+
+        <div class="pro-title">
+            Web2Sheet Pro
+        </div>
+
+        <div class="pro-description">
+            Higher limits and advanced extraction features.
+        </div>
+
+        <button
+            id="upgradeBtn"
+            class="pro-button"
+        >
+            Upgrade to Pro
+        </button>
+
+    </section>
+
+
+    <!-- SETTINGS DIALOG -->
+
+    <dialog id="settingsDialog">
+
+        <div class="dialog-content">
+
+            <div class="dialog-header">
+
+                <div class="section-title">
+                    Settings
+                </div>
+
+                <button
+                    id="closeSettings"
+                    class="close-button"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <label class="setting-row">
+
+                <span>
+                    Auto deduplicate
+                </span>
+
+                <input
+                    id="autoDeduplicate"
+                    type="checkbox"
+                    checked
+                >
+
+            </label>
+
+
+            <label class="setting-row">
+
+                <span>
+                    Clean text
+                </span>
+
+                <input
+                    id="cleanText"
+                    type="checkbox"
+                    checked
+                >
+
+            </label>
+
+
+            <label class="setting-row">
+
+                <span>
+                    Preserve empty fields
+                </span>
+
+                <input
+                    id="preserveEmptyFields"
+                    type="checkbox"
+                >
+
+            </label>
+
+
+            <label class="setting-input-row">
+
+                <span>
+                    Maximum pages
+                </span>
+
+                <input
+                    id="maxPages"
+                    type="number"
+                    min="1"
+                    max="50"
+                    value="10"
+                >
+
+            </label>
+
+
+            <label class="setting-input-row">
+
+                <span>
+                    Maximum history
+                </span>
+
+                <input
+                    id="maxHistory"
+                    type="number"
+                    min="1"
+                    max="100"
+                    value="20"
+                >
+
+            </label>
+
+
+            <div class="free-pro-info">
+
+                <strong>Free plan</strong>
+
+                <span>
+                    Basic extraction with usage limits.
+                </span>
+
+            </div>
+
+
+            <button
+                id="saveSettings"
+                class="primary-button full-width"
+            >
+                Save Settings
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <footer class="footer">
+        Web2Sheet • Ad Research
+    </footer>
+
+</div>
+
+
+<script src="ad-evidence.js"></script>
+<script src="ads-popup.js"></script>
+<script src="popup.js"></script>
+<script src="local-sync-popup.js"></script>
+
+</body>
+</html>

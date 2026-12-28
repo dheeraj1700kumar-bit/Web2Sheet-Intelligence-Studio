@@ -1,0 +1,23 @@
+const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict");
+const root=path.join(__dirname,".."),port=process.argv[2],token=process.argv[3];
+let offline=false;const storage={};
+const chrome={storage:{local:{get:async key=>({[key]:storage[key]}),set:async obj=>Object.assign(storage,structuredClone(obj))}}};
+const ctx=vm.createContext({URL,console,AbortController,setTimeout,clearTimeout,chrome,fetch:(url,opts)=>offline?Promise.reject(Error("simulated offline")):fetch(url,opts)});
+vm.runInContext(fs.readFileSync(path.join(root,"ad-evidence.js"),"utf8"),ctx);
+vm.runInContext(fs.readFileSync(path.join(root,"local-sync.js"),"utf8").replace("127.0.0.1:8765","127.0.0.1:"+port),ctx);
+(async()=>{
+ const A=ctx.Web2SheetAds,S=ctx.Web2SheetLocalSync;
+ const url="https://www.facebook.com/ads/library/?q=massager&country=IN";
+ const row=A.parse(A.META_TEMPLATE,"Active\nLibrary ID: 123456789\nStarted running on 1 December 2026\nPlatforms: Facebook, Instagram\nAd spend: ₹1,000 – ₹4,999\nReach: N/A\nExample\nSponsored\nTry it today.",url);
+ row["Captured at"]="2026-12-25T07:00:00Z";row["Status observed at"]=row["Captured at"];row["Ad spend observed at"]=row["Captured at"];
+ assert.equal((await S.capture([row])).enabled,false);
+ assert.equal((await S.pair(token)).online,true);
+ let r=await S.capture([row]);assert.equal(r.uniqueAds,1);assert.equal(r.observations,1);assert.equal(r.pending,0);
+ r=await S.capture([row]);assert.equal(r.observations,1);
+ offline=true;
+ const later={...row,Status:"Inactive","Captured at":"2026-12-26T07:00:00Z","Status observed at":"2026-12-26T07:00:00Z"};
+ r=await S.capture([later]);assert.equal(r.pending,1);assert.equal(r.online,false);
+ offline=false;r=await S.retry();assert.equal(r.pending,0);assert.equal(r.observations,2);assert.equal(r.uniqueAds,1);
+ assert.equal((await S.disconnect()).enabled,false);
+ console.log("PASS: actual JS parser + HTTP bridge + SQLite, pairing, duplicate replay, offline queue, retry, disconnect.");
+})().catch(e=>{console.error(e);process.exitCode=1;});

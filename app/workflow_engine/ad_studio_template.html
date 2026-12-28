@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Web2Sheet Creative Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#182635;font:15px/1.55 system-ui,sans-serif}header{background:#162c40;color:white;padding:28px max(24px,calc((100vw - 1240px)/2))}header p{margin:6px 0;color:#dbe5ee}h1{font-size:27px;margin:0}main{max-width:1240px;margin:auto;padding:24px}h2{font-size:19px;margin:0 0 15px}h3{font-size:15px;margin:20px 0 8px}.facts{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.fact{flex:1;min-width:145px;background:white;border:1px solid #dce4ea;border-radius:12px;padding:14px}.fact strong{display:block;font-size:25px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.panel{background:white;border:1px solid #dce4ea;border-radius:14px;padding:22px}label{display:block;font-weight:600;margin:12px 0 5px}input,textarea,select{font:inherit;width:100%;padding:9px;border:1px solid #b9c6d0;border-radius:7px;color:inherit;background:white}textarea{resize:vertical}button{font:600 14px system-ui;background:#163c50;color:white;border:0;padding:12px 17px;border-radius:8px;cursor:pointer;margin:8px 5px 0 0}button:disabled{opacity:.5;cursor:not-allowed}canvas{width:100%;height:auto;border-radius:8px;display:block;margin:15px 0;background:#eee}.muted,small{color:#617282}.notice{background:#fff5dd;padding:12px 15px;border-radius:8px}.brief{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;border-radius:8px;padding:12px}a{color:#125c9b;overflow-wrap:anywhere}ol{padding-left:22px}#err{color:#9b3424}footer{padding:20px 0;color:#617282}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+</style></head><body><header><h1>Web2Sheet | Creative Studio</h1><p id="scope"></p></header><main>
+<div class="notice">Drafts based on observed creative patterns, not proven sales. Verify every claim, offer and image before use. No ad is published.</div>
+<div class="facts" id="facts"></div>
+<div class="grid"><section class="panel"><h2>Ad concept</h2><label for="concept">Select concept</label><select id="concept"></select>
+<p id="basis" class="muted"></p><div id="links"></div>
+<label for="product">Product / brand label</label><input id="product" maxlength="150">
+<label for="headline">Headline</label><textarea id="headline" rows="2" maxlength="180"></textarea>
+<label for="detail">Supporting line</label><textarea id="detail" rows="2" maxlength="220"></textarea>
+<label for="cta">Call to action</label><input id="cta" maxlength="60">
+<label for="copy">Primary ad text</label><textarea id="copy" rows="5" maxlength="2000"></textarea>
+<button id="exportCopy">Download copy &amp; brief</button>
+<h3>Original visual direction</h3><p id="direction"></p><h3>Image prompt</h3><div class="brief" id="prompt"></div>
+<h3>15-second silent storyboard</h3><ol id="story"></ol><h3>Test hypothesis</h3><p id="test"></p></section>
+<section class="panel"><h2>Static ad layout</h2><p class="muted">Use a product photo you own or have permission to use. The photo stays on this device.</p>
+<label for="photo">Product photo (optional)</label><input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+<label for="size">Ad format</label><select id="size"><option value="1350">Portrait 1080 × 1350</option><option value="1080">Square 1080 × 1080</option></select>
+<canvas id="canvas" width="1080" height="1350" aria-label="Original static ad preview"></canvas>
+<p id="err" role="status"></p><button id="download">Download PNG</button><button id="clear">Remove photo</button><p class="muted">Without a photo, the export is a typography-only creative draft. Images and video footage are not generated automatically.</p>
+</section></div><footer>Local-only studio · Your report and edits remain on your computer.</footer></main>
+<script id="report" type="application/json">__REPORT_JSON__</script>
+<script>/*__STUDIO_JS__*/</script></body></html>
